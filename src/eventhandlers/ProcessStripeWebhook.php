@@ -75,6 +75,10 @@ class ProcessStripeWebhook implements EventHandlerInterface
 
         $metadata = $orderDetails['metadata'];
 
+        if (empty($metadata[MarkExpressCheckoutPaymentIntent::METADATA_KEY])) {
+            return;
+        }
+
         try {
             $orderNumber = $metadata['order_number'];
             if (!$orderNumber) {
@@ -111,7 +115,7 @@ class ProcessStripeWebhook implements EventHandlerInterface
             $transactionRecord = Transaction::findOne($transaction->id);
             $transactionRecord->response = $orderDetails;
             $transactionRecord->save(false);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $message = 'Error processing Stripe webhook: ' . $e->getMessage();
             Event::trigger(self::class, self::EVENT_WEBHOOK_FAILED, new WebhookFailedEvent($order ?? null, $message, $e));
             Craft::error("Error processing Stripe webhook: {$e->getMessage()}", 'stripe');
@@ -124,7 +128,11 @@ class ProcessStripeWebhook implements EventHandlerInterface
      */
     private function updateOrderCustomer(Order $order, array $orderDetails): bool
     {
-        $email = $orderDetails['billing_details']['email'];
+        $email = $orderDetails['billing_details']['email'] ?? null;
+        if (!$email) {
+            return true;
+        }
+
         $user = Craft::$app->getUsers()->ensureUserByEmail($email);
 
         if (Event::hasHandlers(self::class, self::EVENT_BEFORE_SET_ORDER_CUSTOMER)) {

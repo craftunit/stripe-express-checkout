@@ -3,8 +3,8 @@
 namespace craftunit\craftstripeexpresscheckout\events;
 
 use craft\commerce\elements\Order;
+use Throwable;
 use yii\base\Event;
-use yii\base\Exception;
 
 class WebhookFailedEvent extends Event
 {
@@ -12,7 +12,7 @@ class WebhookFailedEvent extends Event
     public function __construct(
         public Order| null $order,
         public string $errorMessage,
-        public ?Exception $exception = null,
+        public ?Throwable $exception = null,
         $config = [],
     ) {
         parent::__construct($config);

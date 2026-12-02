@@ -11,6 +11,7 @@ use craft\web\Response;
 use craft\web\twig\variables\CraftVariable;
 use craft\web\UrlManager;
 use craft\web\View;
+use craftunit\craftstripeexpresscheckout\eventhandlers\MarkExpressCheckoutPaymentIntent;
 use craftunit\craftstripeexpresscheckout\eventhandlers\ProcessStripeWebhook;
 use craftunit\craftstripeexpresscheckout\models\Settings;
 use craftunit\craftstripeexpresscheckout\services\OrderHelper;
@@ -122,6 +123,7 @@ class Plugin extends BasePlugin
 
         // TODO: Use eventhandlers; can't register template roots for some reason when using eventhandlers
         $eventHandlers = [
+            MarkExpressCheckoutPaymentIntent::class,
             ProcessStripeWebhook::class,
         ];
 

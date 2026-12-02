@@ -2,6 +2,15 @@
 
 
 
+## 1.0.8 - 2026-12-02
+### Fixed
+- The `charge.succeeded` webhook handler now only processes payments created by the express checkout. Payment intents created in that flow are tagged with `metadata.express_checkout`; regular onsite checkout payments are left untouched. Previously the handler also ran for regular card payments, which carry no shipping details and usually no billing email.
+- A missing `billing_details.email` no longer throws a `TypeError`; the order keeps its existing customer.
+- Errors during webhook processing are now caught as `Throwable`, so Stripe receives a successful response instead of HTTP 500 and stops retrying the event.
+
+### Changed
+- `WebhookFailedEvent::$exception` is now typed `?Throwable` instead of `?yii\base\Exception`.
+
 ## 1.0.7 - 2026-09-01
 ### Fixed
 - The `charge.succeeded` webhook no longer aborts when the store rejects the billing address a wallet returns (most commonly a country that is not in the store's country list). The shipping address is used as the billing address instead, so the order keeps running through the regular status flow. Previously the order was left without a billing address and stuck in its initial status, while the payment had already been captured.
