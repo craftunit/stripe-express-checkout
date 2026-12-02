@@ -1,0 +1,6 @@
+# Unit tests without database: decision logic of the event handlers.
+# Craft::$app is stubbed per test; anything that needs a Craft install belongs in the Unit suite.
+
+modules:
+    enabled:
+        - Asserts
